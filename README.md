@@ -117,7 +117,9 @@ docker compose exec api pytest -v --cov=src --cov-report=term-missing
 
 | STT | Họ và Tên | MSSV | Vai trò | Nhiệm vụ đảm nhiệm |
 | :---: | :--- | :---: | :--- | :--- |
-| **1** | Dương Quốc Minh Anh | 0024416257 | Tác giả & Phát triển toàn bộ (Solo Fullstack) | Thiết kế kiến trúc Clean Architecture, xây dựng Backend REST API (FastAPI, Alembic, PostgreSQL), triển khai Frontend (Streamlit), cấu hình Docker, CI/CD, kiểm thử (Unit/Integration Test) và tài liệu dự án |
+| **1** | Dương Quốc Minh Anh | 0024416257 | Nhóm trưởng | Phụ trách kiến trúc tổng thể, luồng Đặt lịch khám & Hủy lịch (Appointment), bảo mật xác thực (JWT, Argon2id), CI/CD (GitHub Actions) và điều phối PR/tài liệu nộp bài |
+| **2** | Nguyễn Ngọc Phương Quỳnh | | Thành viên | Phụ trách luồng Bác sĩ & Hồ sơ khám bệnh (Doctor, MedicalRecord), chức năng đặc thù Mã QR Check-in, giao diện Streamlit và chức năng mở rộng (Thống kê lượt khám theo chuyên khoa) |
+| **3** | Bảo Như | | Thành viên | Phụ trách luồng Bệnh nhân & Khung giờ khám (Patient, TimeSlot), thiết kế CSDL PostgreSQL, SQLAlchemy Async, Alembic migration, truy vấn thô `sqlalchemy.text()` và đóng gói Docker |
 
 ---
 
