@@ -126,29 +126,24 @@ docker compose exec api pytest -v --cov=src --cov-report=term-missing
 ## 7. Cấu Trúc Thư Mục Tổng Quan
 
 ```text
-clinichub/
-├── .github/
-│   └── workflows/
-│       └── ci.yml                 # Pipeline GitHub Actions: chạy pytest, kiểm tra coverage & build Docker
+IN421107-Nhom11/
 ├── backend/                       # Hệ thống lõi REST API áp dụng Clean Architecture 4 lớp
-│   ├── alembic/                   # Quản lý các phiên bản migration cơ sở dữ liệu PostgreSQL
 │   ├── src/
-│   │   ├── domain/                # Tầng 1: Entities, Enums, Domain Exceptions (không phụ thuộc thư viện ngoài)
-│   │   ├── application/           # Tầng 2: Use Cases / Services, Repository Interfaces, DTOs (Pydantic)
-│   │   ├── infrastructure/        # Tầng 3: PostgreSQL Models, Repositories thực thi, Argon2id, JWT, QR
+│   │   ├── domain/                # Tầng 1: Entities, Enums, Domain Exceptions
+│   │   ├── application/           # Tầng 2: Use Cases / Services, Repository Interfaces, DTOs
+│   │   ├── infrastructure/        # Tầng 3: PostgreSQL Models, Repositories, Argon2id, JWT, QR
 │   │   └── presentation/          # Tầng 4: FastAPI Routers (Controllers), DI Container, Exception Handlers
 │   ├── tests/
 │   │   ├── unit/                  # Kiểm thử đơn vị cho Domain & Application (dùng mock repository)
 │   │   └── integration/           # Kiểm thử tích hợp các endpoint API bằng TestClient
 │   ├── Dockerfile                 # Đóng gói môi trường chạy FastAPI
-│   └── requirements.txt           # Danh sách thư viện Backend (fastapi, sqlalchemy, argon2-cffi, pyjwt, qrcode...)
+│   └── requirements.txt           # Danh sách thư viện Backend
 ├── frontend/                      # Giao diện người dùng tương tác (Streamlit Client)
-│   ├── pages/                     # Các màn hình chức năng phân theo vai trò (Patient, Doctor, Admin)
 │   ├── services/
-│   │   └── api_client.py          # Lớp giao tiếp HTTP với Backend, tự động gắn JWT & xử lý lỗi ProblemDetails
-│   ├── app.py                     # Điểm khởi chạy ứng dụng Streamlit, quản lý đăng nhập & điều hướng
+│   │   └── api_client.py          # Lớp giao tiếp HTTP với Backend
+│   ├── app.py                     # Điểm khởi chạy ứng dụng Streamlit
 │   ├── Dockerfile                 # Đóng gói môi trường chạy Streamlit
-│   └── requirements.txt           # Danh sách thư viện Frontend (streamlit, httpx, pillow)
+│   └── requirements.txt           # Danh sách thư viện Frontend
 ├── docker-compose.yml             # Khởi chạy đồng thời 3 container: db (PostgreSQL), api (FastAPI), ui (Streamlit)
 ├── .env.example                   # Mẫu biến môi trường (chuỗi kết nối DB, khóa bí mật JWT)
 └── README.md                      # Tài liệu dự án
