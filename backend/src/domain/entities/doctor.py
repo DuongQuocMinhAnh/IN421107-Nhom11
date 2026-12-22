@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from uuid import UUID, uuid4
 
-from src.domain.exceptions.domain_error import DomainError
+from backend.src.domain.exceptions.domain_error import DomainError
 
 
 @dataclass

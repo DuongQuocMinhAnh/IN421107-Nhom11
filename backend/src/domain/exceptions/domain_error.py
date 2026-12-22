@@ -1,6 +1,21 @@
 class DomainError(Exception):
-    """Base exception for domain business rule violations."""
+    def __init__(self, message: str, code: str = "DOMAIN_ERROR") -> None:
+        self.message = message
+        self.code = code
+        super().__init__(message)
 
+class SlotAlreadyBookedError(DomainError):
+    def __init__(self, message: str, code: str = "SLOT_ALREADY_BOOKED") -> None:
+        super().__init__(message, code)
+
+class PatientBookingLockedError(DomainError):
+    def __init__(self, message: str, code: str = "PATIENT_BOOKING_LOCKED") -> None:
+        super().__init__(message, code)
 
 class InvalidAppointmentStateError(DomainError):
-    """Raised when an operation is attempted on an appointment in an invalid state."""
+    def __init__(self, message: str, code: str = "INVALID_APPOINTMENT_STATE") -> None:
+        super().__init__(message, code)
+
+class InvalidCheckInDateError(DomainError):
+    def __init__(self, message: str, code: str = "INVALID_CHECK_IN_DATE") -> None:
+        super().__init__(message, code)

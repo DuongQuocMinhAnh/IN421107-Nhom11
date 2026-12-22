@@ -16,7 +16,7 @@
 #### Kịch bản 1: Tạo khung giờ khám hợp lệ
 - **Given** bác sĩ đã đăng nhập vào hệ thống và chưa có khung giờ nào trùng trong khoảng thời gian dự kiến.
 - **When** bác sĩ nhập thông tin khung giờ mới với `start_time < end_time` (ví dụ: `08:00` – `09:00`).
-- **Then** hệ thống tạo thành công `TimeSlot` ở trạng thái mở (`is_available = True`) và hiển thị khung giờ này cho bệnh nhân đặt lịch.
+- **Then** hệ thống tạo thành công `TimeSlot` ở trạng thái mở (`is_booked = False`) và hiển thị khung giờ này cho bệnh nhân đặt lịch.
 
 #### Kịch bản 2: Từ chối khung giờ không hợp lệ hoặc chồng lấn
 - **Given** bác sĩ đang thao tác tạo khung giờ khám mới trên lịch làm việc của mình.
@@ -34,7 +34,7 @@
 ### Tiêu chí nghiệm thu (Acceptance Criteria)
 
 #### Kịch bản 1: Check-in thành công khi quét mã QR đúng ngày khám
-- **Given** lịch hẹn (`Appointment`) đang ở trạng thái chờ khám (`BOOKED`) và có mã token QR hợp lệ cho ngày khám hôm nay.
+- **Given** lịch hẹn (`Appointment`) đang ở trạng thái chờ khám (`CONFIRMED`) và có mã token QR hợp lệ cho ngày khám hôm nay.
 - **When** thực hiện quét/xác thực mã QR đúng vào ngày khám của lịch hẹn.
 - **Then** hệ thống xác nhận hợp lệ và chuyển trạng thái lịch hẹn sang `CHECKED_IN`.
 

@@ -2,9 +2,8 @@ from enum import Enum
 
 
 class AppointmentStatus(str, Enum):
-    """Lifecycle states of a clinic appointment."""
 
-    BOOKED = "BOOKED"
+    CONFIRMED = "CONFIRMED"
     CHECKED_IN = "CHECKED_IN"
     COMPLETED = "COMPLETED"
     CANCELLED = "CANCELLED"

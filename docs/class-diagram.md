@@ -12,7 +12,7 @@ classDiagram
 
     class AppointmentStatus {
         <<enumeration>>
-        BOOKED
+        CONFIRMED
         CHECKED_IN
         COMPLETED
         CANCELLED
@@ -21,10 +21,14 @@ classDiagram
     class Patient {
         +UUID id
         +str full_name
-        +str phone
         +str email
-        +date date_of_birth
-        +create(full_name, phone, email, date_of_birth) Patient
+        +str phone_number
+        +int late_cancel_count
+        +bool is_booking_locked
+        +create(full_name, email, phone_number) Patient
+        +ensure_can_book() void
+        +record_late_cancellation(max_allowed) void
+        +unlock_booking() void
     }
 
     class Doctor {
@@ -41,23 +45,22 @@ classDiagram
         +date slot_date
         +time start_time
         +time end_time
-        +bool is_available
+        +bool is_booked
         +create(doctor_id, slot_date, start_time, end_time) TimeSlot
-        +mark_booked() void
+        +reserve() void
         +release() void
     }
 
     class Appointment {
         +UUID id
         +UUID patient_id
-        +UUID doctor_id
         +UUID time_slot_id
         +date appointment_date
         +str qr_token
-        -AppointmentStatus _status
-        +status() AppointmentStatus
-        +create(patient_id, doctor_id, time_slot_id, appointment_date, qr_token) Appointment
-        +check_in(current_date) void
+        +AppointmentStatus status
+        +datetime created_at
+        +create(patient_id, time_slot_id, appointment_date, qr_token) Appointment
+        +check_in(check_in_date) void
         +complete() void
         +cancel() void
     }
@@ -74,7 +77,6 @@ classDiagram
 
     Doctor "1" --> "0..*" TimeSlot : opens
     Patient "1" --> "0..*" Appointment : books
-    Doctor "1" --> "0..*" Appointment : receives
     TimeSlot "1" --> "0..1" Appointment : assigned_to
     Appointment "1" --> "0..1" MedicalRecord : generates
     Appointment --> AppointmentStatus : uses
@@ -88,6 +90,5 @@ classDiagram
 | --- | --- | --- | --- | --- |
 | `TimeSlot` | `doctor_id` | `Doctor.id` | `1` Doctor — `0..*` TimeSlot | Mỗi khung giờ khám thuộc về một bác sĩ cụ thể. |
 | `Appointment` | `patient_id` | `Patient.id` | `1` Patient — `0..*` Appointment | Một bệnh nhân có thể đặt nhiều lịch hẹn. |
-| `Appointment` | `doctor_id` | `Doctor.id` | `1` Doctor — `0..*` Appointment | Một bác sĩ có thể tiếp nhận nhiều lịch hẹn. |
 | `Appointment` | `time_slot_id` | `TimeSlot.id` | `1` TimeSlot — `0..1` Appointment | Một khung giờ chỉ gắn với tối đa một lịch hẹn đang hiệu lực. |
 | `MedicalRecord` | `appointment_id` | `Appointment.id` | `1` Appointment — `0..1` MedicalRecord | Một lịch hẹn đã `CHECKED_IN` tạo ra tối đa một hồ sơ bệnh án. |
