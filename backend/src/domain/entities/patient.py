@@ -2,8 +2,10 @@ from dataclasses import dataclass
 import re
 from uuid import UUID, uuid4
 
-from domain.constants import MAX_LATE_CANCELLATIONS
-from domain.exceptions import DomainError, PatientBookingLockedError
+from backend.src.domain.exceptions.domain_error import (
+    DomainError,
+    PatientBookingLockedError,
+)
 
 _EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _PHONE_PATTERN = re.compile(r"^\+?\d{9,15}$")
@@ -47,7 +49,7 @@ class Patient:
                 f"Tài khoản bệnh nhân '{self.full_name}' đang bị khóa quyền đặt lịch."
             )
 
-    def record_late_cancellation(self, max_allowed: int = MAX_LATE_CANCELLATIONS) -> None:
+    def record_late_cancellation(self, max_allowed: int = 3) -> None:
         """Ghi nhận một lần hủy muộn và tự động khóa quyền đặt lịch khi đạt ngưỡng."""
         self.late_cancel_count += 1
         if self.late_cancel_count >= max_allowed:

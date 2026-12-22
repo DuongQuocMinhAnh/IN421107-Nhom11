@@ -2,7 +2,10 @@ from dataclasses import dataclass
 from datetime import date, time
 from uuid import UUID, uuid4
 
-from domain.exceptions import DomainError, SlotAlreadyBookedError
+from backend.src.domain.exceptions.domain_error import (
+    DomainError,
+    SlotAlreadyBookedError,
+)
 
 
 @dataclass

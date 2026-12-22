@@ -19,7 +19,7 @@ erDiagram
         UUID id PK
         UUID user_id FK
         VARCHAR full_name
-        VARCHAR email_patient UK
+        VARCHAR email UK
         VARCHAR phone_number
         INT late_cancel_count
         BOOLEAN is_booking_locked
