@@ -10,7 +10,7 @@
 **Tiêu chí nghiệm thu (Acceptance Criteria):**
 
 1. **① Tài khoản đang bị khóa ➜ mở khóa ➜ hoạt động lại & reset bộ đếm**
-   - **Given:** Tài khoản bệnh nhân đang ở trạng thái bị khóa do vi phạm hủy muộn quá ngưỡng (`MAX_LATE_CANCELLATIONS = 3`, hủy trước giờ khám dưới `24` giờ), và người dùng đã đăng nhập với vai trò `Admin`.
+   - **Given:** Tài khoản bệnh nhân đang ở trạng thái bị khóa do vi phạm hủy muộn quá ngưỡng (`MAX_LATE_CANCELLATIONS = 3`, hủy trước giờ khám dưới `2` giờ), và người dùng đã đăng nhập với vai trò `Admin`.
    - **When:** Admin thực hiện thao tác mở khóa tài khoản cho bệnh nhân đó.
    - **Then:** Tài khoản được chuyển sang trạng thái hoạt động, số lần hủy muộn được đặt lại về `0`, và bệnh nhân có thể đặt lịch khám mới.
 
