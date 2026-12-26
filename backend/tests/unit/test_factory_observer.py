@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from datetime import date
 from uuid import UUID, uuid4
 
-from src.application.factories.appointment_factory import AppointmentFactory
-from src.application.interfaces.qr_generator import IQrGenerator
-from src.application.observers.booking_event_dispatcher import (
+from backend.src.application.factories.appointment_factory import AppointmentFactory
+from backend.src.application.interfaces.qr_generator import IQrGenerator
+from backend.src.application.observers.booking_event_dispatcher import (
     BookingEventDispatcher,
     EmailNotificationObserver,
     LoggingNotificationObserver,

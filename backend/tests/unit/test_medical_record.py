@@ -2,9 +2,9 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from src.domain.entities.medical_record import MedicalRecord
-from src.domain.enums.appointment_status import AppointmentStatus
-from src.domain.exceptions.domain_error import (
+from backend.src.domain.entities.medical_record import MedicalRecord
+from backend.src.domain.enums.appointment_status import AppointmentStatus
+from backend.src.domain.exceptions.domain_error import (
     DomainError,
     InvalidAppointmentStateError,
 )
@@ -51,7 +51,7 @@ def test_create_medical_record_success_and_completes_appointment() -> None:
 @pytest.mark.parametrize(
     "invalid_status",
     [
-        AppointmentStatus.BOOKED,
+        AppointmentStatus.CONFIRMED,
         AppointmentStatus.COMPLETED,
         AppointmentStatus.CANCELLED,
     ],
