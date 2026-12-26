@@ -1,0 +1,98 @@
+"""Unit tests for LoggingRepositoryDecorator (Arrange - Act - Assert)."""
+
+from datetime import date
+import logging
+from uuid import UUID
+
+import pytest
+
+from backend.src.application.decorators.logging_repository_decorator import (
+    LoggingRepositoryDecorator,
+)
+from backend.src.application.interfaces.repositories import (
+    IPatientRepository,
+    ITimeSlotRepository,
+)
+from backend.src.domain.entities.patient import Patient
+from backend.src.domain.entities.time_slot import TimeSlot
+
+
+class InMemoryPatientRepository(IPatientRepository):
+    def __init__(self) -> None:
+        self._items: dict[UUID, Patient] = {}
+        self.label: str = "in-memory-patients"
+
+    def get_by_id(self, patient_id: UUID) -> Patient | None:
+        return self._items.get(patient_id)
+
+    def get_by_email(self, email: str) -> Patient | None:
+        return next((p for p in self._items.values() if p.email == email), None)
+
+    def save(self, patient: Patient) -> Patient:
+        self._items[patient.id] = patient
+        return patient
+
+
+class FailingTimeSlotRepository(ITimeSlotRepository):
+    def get_by_id(self, slot_id: UUID) -> TimeSlot | None:
+        raise RuntimeError("Database connection lost")
+
+    def list_by_doctor_and_date(
+        self, doctor_id: UUID, slot_date: date
+    ) -> list[TimeSlot]:
+        return []
+
+    def save(self, time_slot: TimeSlot) -> TimeSlot:
+        return time_slot
+
+
+def test_decorator_forwards_calls_and_logs_info(
+    sample_patient: Patient,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # Arrange
+    repo = InMemoryPatientRepository()
+    logger = logging.getLogger("test.patient_repo")
+    decorated = LoggingRepositoryDecorator(repository=repo, logger=logger)
+
+    # Act
+    with caplog.at_level(logging.INFO, logger="test.patient_repo"):
+        saved = decorated.save(sample_patient)
+        loaded = decorated.get_by_id(sample_patient.id)
+
+    # Assert
+    assert decorated.wrapped_repository is repo
+    assert decorated.label == "in-memory-patients"
+    assert saved == sample_patient
+    assert loaded == sample_patient
+    assert any(
+        "InMemoryPatientRepository.save completed in" in rec.message
+        and "ms" in rec.message
+        for rec in caplog.records
+    )
+    assert any(
+        "InMemoryPatientRepository.get_by_id completed in" in rec.message
+        and "ms" in rec.message
+        for rec in caplog.records
+    )
+
+
+def test_decorator_logs_error_and_reraises_exception(
+    sample_time_slot: TimeSlot,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # Arrange
+    repo = FailingTimeSlotRepository()
+    logger = logging.getLogger("test.time_slot_repo")
+    decorated = LoggingRepositoryDecorator(repository=repo, logger=logger)
+
+    # Act / Assert
+    with caplog.at_level(logging.ERROR, logger="test.time_slot_repo"):
+        with pytest.raises(RuntimeError, match="Database connection lost"):
+            decorated.get_by_id(sample_time_slot.id)
+
+    assert any(
+        "FailingTimeSlotRepository.get_by_id failed after" in rec.message
+        and "Database connection lost" in rec.message
+        for rec in caplog.records
+    )
