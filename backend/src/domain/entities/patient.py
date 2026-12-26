@@ -2,6 +2,7 @@ from dataclasses import dataclass
 import re
 from uuid import UUID, uuid4
 
+from backend.src.domain.constants import MAX_LATE_CANCELLATIONS
 from backend.src.domain.exceptions.domain_error import (
     DomainError,
     PatientBookingLockedError,
@@ -49,7 +50,9 @@ class Patient:
                 f"Tài khoản bệnh nhân '{self.full_name}' đang bị khóa quyền đặt lịch."
             )
 
-    def record_late_cancellation(self, max_allowed: int = 3) -> None:
+    def record_late_cancellation(
+        self, max_allowed: int = MAX_LATE_CANCELLATIONS
+    ) -> None:
         """Ghi nhận một lần hủy muộn và tự động khóa quyền đặt lịch khi đạt ngưỡng."""
         self.late_cancel_count += 1
         if self.late_cancel_count >= max_allowed:
