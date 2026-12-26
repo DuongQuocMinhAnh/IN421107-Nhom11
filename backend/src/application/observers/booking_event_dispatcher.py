@@ -1,7 +1,7 @@
 import logging
 from typing import Any
 
-from src.application.interfaces.notification_observer import INotificationObserver
+from backend.src.application.interfaces.notification_observer import INotificationObserver
 
 logger = logging.getLogger(__name__)
 

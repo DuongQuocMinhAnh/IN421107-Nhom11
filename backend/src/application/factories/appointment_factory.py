@@ -2,7 +2,7 @@ from datetime import date
 from typing import Any
 from uuid import UUID, uuid4
 
-from src.application.interfaces.qr_generator import IQrGenerator
+from backend.src.application.interfaces.qr_generator import IQrGenerator
 
 
 class AppointmentFactory:
@@ -27,7 +27,7 @@ class AppointmentFactory:
         )
 
         if appointment_cls is None:
-            from src.domain.entities.appointment import Appointment
+            from backend.src.domain.entities.appointment import Appointment
 
             appointment_cls = Appointment
 
