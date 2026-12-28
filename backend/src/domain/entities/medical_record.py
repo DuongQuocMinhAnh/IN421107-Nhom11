@@ -3,8 +3,8 @@ from datetime import datetime, timezone
 from typing import Protocol
 from uuid import UUID, uuid4
 
-from backend.src.domain.enums.appointment_status import AppointmentStatus
-from backend.src.domain.exceptions.domain_error import (
+from src.domain.enums.appointment_status import AppointmentStatus
+from src.domain.exceptions.domain_error import (
     DomainError,
     InvalidAppointmentStateError,
 )

@@ -2,8 +2,8 @@ from dataclasses import dataclass
 import re
 from uuid import UUID, uuid4
 
-from backend.src.domain.constants import MAX_LATE_CANCELLATIONS
-from backend.src.domain.exceptions.domain_error import (
+from src.domain.constants import MAX_LATE_CANCELLATIONS
+from src.domain.exceptions.domain_error import (
     DomainError,
     PatientBookingLockedError,
 )

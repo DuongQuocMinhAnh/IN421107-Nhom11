@@ -1,14 +1,15 @@
-from dataclasses import dataclass
 from datetime import date
 from uuid import UUID, uuid4
 
-from backend.src.application.factories.appointment_factory import AppointmentFactory
-from backend.src.application.interfaces.qr_generator import IQrGenerator
-from backend.src.application.observers.booking_event_dispatcher import (
+from src.application.factories.appointment_factory import AppointmentFactory
+from src.application.interfaces.qr_generator import IQrGenerator
+from src.application.observers.booking_event_dispatcher import (
     BookingEventDispatcher,
     EmailNotificationObserver,
     LoggingNotificationObserver,
 )
+from src.domain.entities.appointment import Appointment
+from src.domain.enums.appointment_status import AppointmentStatus
 
 
 class _FakeQrGenerator(IQrGenerator):
@@ -25,58 +26,27 @@ class _FakeQrGenerator(IQrGenerator):
         return b"fake-png-bytes"
 
 
-@dataclass
-class _StubAppointment:
-    id: UUID
-    patient_id: UUID
-    doctor_id: UUID
-    time_slot_id: UUID
-    appointment_date: date
-    qr_token: str
-
-    @classmethod
-    def create(
-        cls,
-        id: UUID,
-        patient_id: UUID,
-        doctor_id: UUID,
-        time_slot_id: UUID,
-        appointment_date: date,
-        qr_token: str,
-    ) -> "_StubAppointment":
-        return cls(
-            id=id,
-            patient_id=patient_id,
-            doctor_id=doctor_id,
-            time_slot_id=time_slot_id,
-            appointment_date=appointment_date,
-            qr_token=qr_token,
-        )
-
-
 def test_appointment_factory_generates_qr_token_and_creates_appointment() -> None:
     # Arrange
     qr_generator = _FakeQrGenerator()
     factory = AppointmentFactory(qr_generator=qr_generator)
     patient_id = uuid4()
-    doctor_id = uuid4()
     time_slot_id = uuid4()
     appointment_date = date(2026, 12, 25)
 
     # Act
     appointment = factory.create_appointment(
         patient_id=patient_id,
-        doctor_id=doctor_id,
         time_slot_id=time_slot_id,
         appointment_date=appointment_date,
-        appointment_cls=_StubAppointment,
     )
 
     # Assert
+    assert isinstance(appointment, Appointment)
     assert appointment.patient_id == patient_id
-    assert appointment.doctor_id == doctor_id
     assert appointment.time_slot_id == time_slot_id
     assert appointment.appointment_date == appointment_date
+    assert appointment.status == AppointmentStatus.CONFIRMED
     assert appointment.qr_token == f"QR:{appointment.id}:2026-12-25"
 
 

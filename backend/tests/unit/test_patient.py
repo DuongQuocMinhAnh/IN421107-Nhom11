@@ -2,9 +2,9 @@
 
 import pytest
 
-from backend.src.domain.constants import MAX_LATE_CANCELLATIONS
-from backend.src.domain.entities.patient import Patient
-from backend.src.domain.exceptions.domain_error import (
+from src.domain.constants import MAX_LATE_CANCELLATIONS
+from src.domain.entities.patient import Patient
+from src.domain.exceptions.domain_error import (
     DomainError,
     PatientBookingLockedError,
 )

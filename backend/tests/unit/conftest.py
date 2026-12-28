@@ -4,11 +4,11 @@ from datetime import date, time
 
 import pytest
 
-from backend.src.domain.constants import MAX_LATE_CANCELLATIONS
-from backend.src.domain.entities.appointment import Appointment
-from backend.src.domain.entities.doctor import Doctor
-from backend.src.domain.entities.patient import Patient
-from backend.src.domain.entities.time_slot import TimeSlot
+from src.domain.constants import MAX_LATE_CANCELLATIONS
+from src.domain.entities.appointment import Appointment
+from src.domain.entities.doctor import Doctor
+from src.domain.entities.patient import Patient
+from src.domain.entities.time_slot import TimeSlot
 
 
 @pytest.fixture

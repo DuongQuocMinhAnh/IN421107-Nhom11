@@ -2,7 +2,7 @@ from datetime import date
 from typing import Any
 from uuid import UUID, uuid4
 
-from backend.src.application.interfaces.qr_generator import IQrGenerator
+from src.application.interfaces.qr_generator import IQrGenerator
 
 
 class AppointmentFactory:
@@ -14,7 +14,6 @@ class AppointmentFactory:
     def create_appointment(
         self,
         patient_id: UUID,
-        doctor_id: UUID,
         time_slot_id: UUID,
         appointment_date: date,
         appointment_cls: Any = None,
@@ -27,14 +26,13 @@ class AppointmentFactory:
         )
 
         if appointment_cls is None:
-            from backend.src.domain.entities.appointment import Appointment
+            from src.domain.entities.appointment import Appointment
 
             appointment_cls = Appointment
 
         return appointment_cls.create(
             id=appointment_id,
             patient_id=patient_id,
-            doctor_id=doctor_id,
             time_slot_id=time_slot_id,
             appointment_date=appointment_date,
             qr_token=qr_token,

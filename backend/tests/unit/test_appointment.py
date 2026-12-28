@@ -4,11 +4,11 @@ from datetime import date, timedelta
 
 import pytest
 
-from backend.src.domain.entities.appointment import Appointment
-from backend.src.domain.entities.patient import Patient
-from backend.src.domain.entities.time_slot import TimeSlot
-from backend.src.domain.enums.appointment_status import AppointmentStatus
-from backend.src.domain.exceptions.domain_error import (
+from src.domain.entities.appointment import Appointment
+from src.domain.entities.patient import Patient
+from src.domain.entities.time_slot import TimeSlot
+from src.domain.enums.appointment_status import AppointmentStatus
+from src.domain.exceptions.domain_error import (
     InvalidAppointmentStateError,
     InvalidCheckInDateError,
     PatientBookingLockedError,
