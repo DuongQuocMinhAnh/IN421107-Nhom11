@@ -1,7 +1,7 @@
 import pytest
 
-from backend.src.domain.entities.doctor import Doctor
-from backend.src.domain.exceptions.domain_error import DomainError
+from src.domain.entities.doctor import Doctor
+from src.domain.exceptions.domain_error import DomainError
 
 
 def test_create_doctor_success() -> None:

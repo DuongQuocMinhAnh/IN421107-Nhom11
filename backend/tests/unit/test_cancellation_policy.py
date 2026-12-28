@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from backend.src.domain.services.cancellation_policy import (
+from src.domain.services.cancellation_policy import (
     CancellationPolicyStrategy,
     StandardTwoHourCancellationPolicy,
 )

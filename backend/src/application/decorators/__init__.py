@@ -1,4 +1,4 @@
-from backend.src.application.decorators.logging_repository_decorator import (
+from src.application.decorators.logging_repository_decorator import (
     LoggingRepositoryDecorator,
 )
 

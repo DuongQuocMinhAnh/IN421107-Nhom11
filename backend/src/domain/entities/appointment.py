@@ -2,8 +2,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, date, timezone
 from uuid import UUID, uuid4
 
-from backend.src.domain.enums.appointment_status import AppointmentStatus
-from backend.src.domain.exceptions.domain_error import (
+from src.domain.enums.appointment_status import AppointmentStatus
+from src.domain.exceptions.domain_error import (
     InvalidAppointmentStateError,
     InvalidCheckInDateError,
 )
@@ -26,8 +26,10 @@ class Appointment:
         time_slot_id: UUID,
         appointment_date: date,
         qr_token: str,
+        id: UUID | None = None,
     ) -> "Appointment":
         return cls(
+            id=id if id is not None else uuid4(),
             patient_id=patient_id,
             time_slot_id=time_slot_id,
             appointment_date=appointment_date,

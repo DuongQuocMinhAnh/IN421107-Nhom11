@@ -4,9 +4,9 @@ from datetime import date, time
 
 import pytest
 
-from backend.src.domain.entities.doctor import Doctor
-from backend.src.domain.entities.time_slot import TimeSlot
-from backend.src.domain.exceptions.domain_error import (
+from src.domain.entities.doctor import Doctor
+from src.domain.entities.time_slot import TimeSlot
+from src.domain.exceptions.domain_error import (
     DomainError,
     SlotAlreadyBookedError,
 )

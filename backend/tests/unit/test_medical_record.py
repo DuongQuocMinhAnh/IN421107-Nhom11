@@ -2,9 +2,9 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from backend.src.domain.entities.medical_record import MedicalRecord
-from backend.src.domain.enums.appointment_status import AppointmentStatus
-from backend.src.domain.exceptions.domain_error import (
+from src.domain.entities.medical_record import MedicalRecord
+from src.domain.enums.appointment_status import AppointmentStatus
+from src.domain.exceptions.domain_error import (
     DomainError,
     InvalidAppointmentStateError,
 )
