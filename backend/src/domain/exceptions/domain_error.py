@@ -19,3 +19,7 @@ class InvalidAppointmentStateError(DomainError):
 class InvalidCheckInDateError(DomainError):
     def __init__(self, message: str, code: str = "INVALID_CHECK_IN_DATE") -> None:
         super().__init__(message, code)
+
+class EntityNotFoundError(DomainError):
+    def __init__(self, message: str, code: str = "ENTITY_NOT_FOUND") -> None:
+        super().__init__(message, code)

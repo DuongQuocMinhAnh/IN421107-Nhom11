@@ -1,14 +1,28 @@
+"""FastAPI application entrypoint for ClinicHub API."""
+
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from src.presentation.routers.appointment_router import router as appointment_router
 
 app = FastAPI(
     title="ClinicHub API",
     description="REST API for ClinicHub Appointment & Medical Record System",
-    version="0.1.0",
+    version="0.3.0",
 )
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(appointment_router)
 
 
 @app.get("/health", tags=["Health"])
 def health_check() -> dict[str, str]:
     """Health check endpoint."""
     return {"status": "ok"}
-
