@@ -12,3 +12,7 @@ def health_check() -> dict[str, str]:
     """Health check endpoint."""
     return {"status": "ok"}
 
+from src.presentation.routers import patients_router, slots_router
+
+app.include_router(patients_router.router)
+app.include_router(slots_router.router)
