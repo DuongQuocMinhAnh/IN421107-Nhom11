@@ -1,4 +1,7 @@
+"""Admin Dashboard page: Specialty statistics & unlock locked patients (US-05)."""
+
 from datetime import date, timedelta
+import os
 
 import httpx
 import pandas as pd
@@ -7,7 +10,18 @@ import streamlit as st
 st.set_page_config(page_title="Quản trị Admin", page_icon="📊", layout="wide")
 st.title("📊 Bảng điều khiển Quản trị (Admin)")
 
-API_BASE_URL = "http://localhost:8000"
+API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000").rstrip("/")
+
+
+def _extract_error(resp: httpx.Response) -> str:
+    try:
+        payload = resp.json()
+        if isinstance(payload, dict) and payload.get("detail"):
+            return str(payload["detail"])
+    except ValueError:
+        pass
+    return resp.text or f"Lỗi HTTP {resp.status_code}"
+
 
 tab_stats, tab_unlock = st.tabs(
     ["1. Thống kê chuyên khoa", "2. Mở khóa tài khoản bệnh nhân (US-05)"]
@@ -33,7 +47,7 @@ with tab_stats:
                     },
                 )
             if resp.status_code >= 400:
-                st.error(f"Lỗi API ({resp.status_code}): {resp.text}")
+                st.error(f"Lỗi API ({resp.status_code}): {_extract_error(resp)}")
             else:
                 rows = resp.json()
                 if not rows:
@@ -59,23 +73,33 @@ with tab_stats:
                     params={"target_date": target_date.isoformat()},
                 )
             if resp.status_code >= 400:
-                st.error(f"Lỗi API ({resp.status_code}): {resp.text}")
+                st.error(f"Lỗi API ({resp.status_code}): {_extract_error(resp)}")
             else:
                 data = resp.json()
                 st.metric("Tỷ lệ lấp đầy", f"{data['fill_rate'] * 100:.1f}%")
         except httpx.RequestError as exc:
             st.error(f"Không kết nối được backend ({API_BASE_URL}): {exc}")
 
-# --- Tab 2: Mở khóa tài khoản bệnh nhân ---
+# --- Tab 2: Mở khóa tài khoản bệnh nhân (US-05) ---
 with tab_unlock:
-    st.subheader("Danh sách bệnh nhân bị khóa đặt lịch (US-05)")
-    st.info(
-        "Phần gọi API mở khóa sẽ nối trực tiếp vào endpoint quản lý bệnh nhân "
-        "sau khi backend hoàn tất bảng PostgreSQL."
-    )
+    st.subheader("Mở khóa tài khoản bệnh nhân bị khóa đặt lịch (US-05)")
     patient_id = st.text_input("Nhập ID bệnh nhân cần mở khóa (UUID)")
     if st.button("Mở khóa đặt lịch"):
-        if not patient_id.strip():
+        cleaned_id = patient_id.strip()
+        if not cleaned_id:
             st.warning("Vui lòng nhập ID bệnh nhân.")
         else:
-            st.warning("Endpoint mở khóa bệnh nhân sẽ được kết nối sau khi tích hợp DB.")
+            try:
+                with httpx.Client(timeout=10.0) as client:
+                    resp = client.post(f"{API_BASE_URL}/api/patients/{cleaned_id}/unlock")
+                if resp.status_code >= 400:
+                    st.error(f"Lỗi API ({resp.status_code}): {_extract_error(resp)}")
+                else:
+                    patient = resp.json()
+                    st.success(
+                        f"Đã mở khóa tài khoản '{patient['full_name']}' "
+                        f"(số lần hủy muộn: {patient['late_cancel_count']})."
+                    )
+                    st.json(patient)
+            except httpx.RequestError as exc:
+                st.error(f"Không kết nối được backend ({API_BASE_URL}): {exc}")
