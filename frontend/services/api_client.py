@@ -83,6 +83,41 @@ class ClinicHubApiClient:
     def health_check(self) -> dict[str, Any]:
         return self._request("GET", "/health")
 
+    # --- Patients ---
+    def get_patient(self, patient_id: str) -> dict[str, Any]:
+        return self._request("GET", f"/api/patients/{patient_id}")
+
+    def unlock_patient(self, patient_id: str) -> dict[str, Any]:
+        return self._request("POST", f"/api/patients/{patient_id}/unlock")
+
+    # --- Time Slots ---
+    def create_slot(
+        self,
+        doctor_id: str,
+        slot_date: str,
+        start_time: str,
+        end_time: str,
+    ) -> dict[str, Any]:
+        return self._request(
+            "POST",
+            "/api/slots",
+            json={
+                "doctor_id": doctor_id,
+                "slot_date": slot_date,
+                "start_time": start_time,
+                "end_time": end_time,
+            },
+        )
+
+    def list_available_slots(
+        self, doctor_id: str, slot_date: str
+    ) -> list[dict[str, Any]]:
+        return self._request(
+            "GET",
+            "/api/slots/available",
+            params={"doctor_id": doctor_id, "slot_date": slot_date},
+        )
+
     # --- Appointments ---
     def create_appointment(
         self, patient_id: str, time_slot_id: str

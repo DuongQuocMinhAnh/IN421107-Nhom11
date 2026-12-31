@@ -4,6 +4,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.presentation.routers.appointment_router import router as appointment_router
+from src.presentation.routers.patients_router import router as patients_router
+from src.presentation.routers.slots_router import router as slots_router
 
 app = FastAPI(
     title="ClinicHub API",
@@ -20,6 +22,8 @@ app.add_middleware(
 )
 
 app.include_router(appointment_router)
+app.include_router(patients_router)
+app.include_router(slots_router)
 
 
 @app.get("/health", tags=["Health"])

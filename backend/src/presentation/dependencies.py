@@ -24,6 +24,8 @@ from src.application.observers.booking_event_dispatcher import (
     LoggingNotificationObserver,
 )
 from src.application.services.booking_service import BookingService
+from src.application.services.patient_service import PatientService
+from src.application.services.time_slot_service import TimeSlotService
 from src.domain.entities.doctor import Doctor
 from src.domain.entities.patient import Patient
 from src.domain.entities.time_slot import TimeSlot
@@ -166,3 +168,15 @@ def get_booking_service(
         event_dispatcher=event_dispatcher,
         cancellation_policy=cancellation_policy,
     )
+
+
+def get_patient_service(
+    patient_repo: IPatientRepository = Depends(get_patient_repo),
+) -> PatientService:
+    return PatientService(patient_repo=patient_repo)
+
+
+def get_time_slot_service(
+    time_slot_repo: ITimeSlotRepository = Depends(get_time_slot_repo),
+) -> TimeSlotService:
+    return TimeSlotService(slot_repo=time_slot_repo)
