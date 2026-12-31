@@ -1,4 +1,4 @@
-"""FastAPI router for patient retrieval and admin unlock endpoints."""
+"""FastAPI router for patient retrieval and Admin-only unlock endpoint."""
 
 from uuid import UUID
 
@@ -6,7 +6,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from src.application.dtos.patient_dto import PatientResponse
 from src.application.services.patient_service import PatientService
+from src.domain.enums.user_role import UserRole
 from src.domain.exceptions.domain_error import DomainError
+from src.presentation.auth_dependencies import AuthUser, require_roles
 from src.presentation.dependencies import get_patient_service
 
 router = APIRouter(prefix="/api/patients", tags=["Patients"])
@@ -35,11 +37,12 @@ async def get_patient(
     "/{patient_id}/unlock",
     response_model=PatientResponse,
     status_code=status.HTTP_200_OK,
-    summary="Mở khóa quyền đặt lịch cho bệnh nhân",
+    summary="Mở khóa quyền đặt lịch cho bệnh nhân (chỉ Admin)",
 )
 async def unlock_patient(
     patient_id: UUID,
     service: PatientService = Depends(get_patient_service),
+    _current_user: AuthUser = Depends(require_roles(UserRole.ADMIN)),
 ) -> PatientResponse:
     try:
         return await service.unlock_patient(patient_id)
