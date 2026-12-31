@@ -5,6 +5,10 @@ from functools import lru_cache
 from uuid import UUID
 
 from fastapi import Depends
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.infrastructure.database.session import get_db_session
+from src.infrastructure.repositories.pg_statistics_query import PgStatisticsQuery
 
 from src.application.decorators.logging_repository_decorator import (
     LoggingRepositoryDecorator,
@@ -202,3 +206,9 @@ def get_medical_record_service(
         appointment_repo=appointment_repo,
         record_repo=record_repo,
     )
+
+
+def get_statistics_query(
+    session: AsyncSession = Depends(get_db_session),
+) -> PgStatisticsQuery:
+    return PgStatisticsQuery(session=session)

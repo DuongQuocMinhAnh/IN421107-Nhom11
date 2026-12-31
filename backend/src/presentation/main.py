@@ -10,6 +10,7 @@ from src.presentation.routers.doctor_router import router as doctor_router
 from src.presentation.routers.patients_router import router as patients_router
 from src.presentation.routers.records_router import router as records_router
 from src.presentation.routers.slots_router import router as slots_router
+from src.presentation.routers.statistics_router import router as statistics_router
 
 configure_logging()
 
@@ -34,6 +35,7 @@ app.include_router(patients_router)
 app.include_router(slots_router)
 app.include_router(doctor_router)
 app.include_router(records_router)
+app.include_router(statistics_router)
 
 
 @app.get("/health", tags=["Health"])
