@@ -1,4 +1,4 @@
-"""FastAPI router for doctor time-slot creation and availability lookup."""
+"""FastAPI router for Doctor-only time-slot creation and availability lookup."""
 
 from datetime import date
 from uuid import UUID
@@ -10,7 +10,9 @@ from src.application.dtos.time_slot_dto import (
     TimeSlotResponse,
 )
 from src.application.services.time_slot_service import TimeSlotService
+from src.domain.enums.user_role import UserRole
 from src.domain.exceptions.domain_error import DomainError
+from src.presentation.auth_dependencies import AuthUser, require_roles
 from src.presentation.dependencies import get_time_slot_service
 
 router = APIRouter(prefix="/api/slots", tags=["TimeSlots"])
@@ -20,11 +22,12 @@ router = APIRouter(prefix="/api/slots", tags=["TimeSlots"])
     "",
     response_model=TimeSlotResponse,
     status_code=status.HTTP_201_CREATED,
-    summary="Mở khung giờ khám mới",
+    summary="Mở khung giờ khám mới (chỉ Doctor)",
 )
 async def create_slot(
     request: CreateTimeSlotRequest,
     service: TimeSlotService = Depends(get_time_slot_service),
+    _current_user: AuthUser = Depends(require_roles(UserRole.DOCTOR)),
 ) -> TimeSlotResponse:
     try:
         return await service.create_slot(request)

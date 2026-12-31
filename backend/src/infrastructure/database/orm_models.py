@@ -41,6 +41,8 @@ class PatientORM(Base):
     is_booking_locked: Mapped[bool] = mapped_column(
         Boolean, default=False, nullable=False
     )
+    password_hash: Mapped[str] = mapped_column(String(255), default="", nullable=False)
+    role: Mapped[str] = mapped_column(String(20), default="Patient", nullable=False)
 
 
 class DoctorORM(Base):
@@ -56,6 +58,8 @@ class DoctorORM(Base):
         String(100), unique=True, nullable=False
     )
     email: Mapped[str | None] = mapped_column(String(255), unique=True, nullable=True)
+    password_hash: Mapped[str] = mapped_column(String(255), default="", nullable=False)
+    role: Mapped[str] = mapped_column(String(20), default="Doctor", nullable=False)
 
 
 class TimeSlotORM(Base):
@@ -108,3 +112,17 @@ class MedicalRecordORM(Base):
     recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False
     )
+
+
+class RefreshTokenORM(Base):
+    __tablename__ = "refresh_tokens"
+
+    id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True)
+    user_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), index=True, nullable=False
+    )
+    token_hash: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    is_revoked: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
