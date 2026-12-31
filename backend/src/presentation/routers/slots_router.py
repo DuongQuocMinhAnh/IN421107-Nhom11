@@ -2,6 +2,7 @@ from datetime import date
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from src.presentation.dependencies import get_time_slot_service
+from src.presentation.auth_dependencies import require_role
 
 from src.application.dtos.time_slot_dto import (
     CreateTimeSlotRequest,
@@ -17,6 +18,7 @@ router = APIRouter(prefix="/slots", tags=["TimeSlots"])
 async def create_slot(
     request: CreateTimeSlotRequest,
     service: TimeSlotService = Depends(get_time_slot_service),
+    _current_user: dict = Depends(require_role("Doctor")),
 ) -> TimeSlotResponse:
     try:
         return await service.create_slot(request)
@@ -25,7 +27,6 @@ async def create_slot(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=exc.message,
         ) from exc
-
 
 @router.get(
     "/available",

@@ -18,6 +18,8 @@ class PatientORM(Base):
     phone_number: Mapped[str] = mapped_column(String(20), nullable=False)
     late_cancel_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     is_booking_locked: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False, default="")
+    role: Mapped[str] = mapped_column(String(20), nullable=False, default="Patient")
 
 
 class DoctorORM(Base):
@@ -27,6 +29,8 @@ class DoctorORM(Base):
     full_name: Mapped[str] = mapped_column(String(255), nullable=False)
     specialty: Mapped[str] = mapped_column(String(255), nullable=False)
     email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False, default="")
+    role: Mapped[str] = mapped_column(String(20), nullable=False, default="Doctor")
 
 
 class TimeSlotORM(Base):
@@ -61,3 +65,12 @@ class MedicalRecordORM(Base):
     diagnosis: Mapped[str] = mapped_column(Text, nullable=False)
     prescription: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+class RefreshTokenORM(Base):
+    __tablename__ = "refresh_tokens"
+
+    id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True)
+    user_id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), index=True, nullable=False)
+    token_hash: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    is_revoked: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
