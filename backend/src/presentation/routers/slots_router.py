@@ -1,6 +1,7 @@
 from datetime import date
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from src.presentation.dependencies import get_time_slot_service
 
 from src.application.dtos.time_slot_dto import (
     CreateTimeSlotRequest,
@@ -10,11 +11,6 @@ from src.application.services.time_slot_service import TimeSlotService
 from src.domain.exceptions.domain_error import DomainError
 
 router = APIRouter(prefix="/slots", tags=["TimeSlots"])
-
-
-def get_time_slot_service() -> TimeSlotService:
-    # Thay bằng dependency lấy repository thực tế từ dependencies.py
-    raise NotImplementedError("Cần cấu hình dependency get_time_slot_service")
 
 
 @router.post("/", response_model=TimeSlotResponse, status_code=status.HTTP_201_CREATED)
