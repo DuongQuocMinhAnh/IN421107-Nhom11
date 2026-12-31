@@ -2,6 +2,7 @@
 
 from datetime import date, time, timedelta
 from functools import lru_cache
+import os
 from uuid import UUID
 
 from fastapi import Depends
@@ -39,13 +40,13 @@ from src.domain.services.cancellation_policy import (
     CancellationPolicyStrategy,
     StandardTwoHourCancellationPolicy,
 )
+from src.infrastructure.qr.qr_code_generator import QrGeneratorService
 from src.infrastructure.repositories.in_memory import (
     InMemoryAppointmentRepository,
     InMemoryDoctorRepository,
     InMemoryMedicalRecordRepository,
     InMemoryPatientRepository,
     InMemoryTimeSlotRepository,
-    SimpleQrGenerator,
 )
 
 # Fixed IDs for demo seed data so Swagger UI /docs is immediately testable in Chapter 3.
@@ -136,7 +137,11 @@ def get_medical_record_repo(
 
 @lru_cache(maxsize=1)
 def get_qr_generator() -> IQrGenerator:
-    return SimpleQrGenerator()
+    secret = os.getenv(
+        "QR_SECRET_KEY",
+        os.getenv("JWT_SECRET_KEY", "clinichub-dev-secret-key-change-in-production"),
+    )
+    return QrGeneratorService(secret_key=secret)
 
 
 @lru_cache(maxsize=1)
