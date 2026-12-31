@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from src.infrastructure.logging.logging_config import configure_logging
 from src.presentation.exception_handlers import register_exception_handlers
 from src.presentation.routers.appointment_router import router as appointment_router
+from src.presentation.routers.auth_router import router as auth_router
 from src.presentation.routers.doctor_router import router as doctor_router
 from src.presentation.routers.patients_router import router as patients_router
 from src.presentation.routers.records_router import router as records_router
@@ -17,7 +18,7 @@ configure_logging()
 app = FastAPI(
     title="ClinicHub API",
     description="REST API for ClinicHub Appointment & Medical Record System",
-    version="0.4.0",
+    version="0.5.0",
 )
 
 app.add_middleware(
@@ -30,6 +31,7 @@ app.add_middleware(
 
 register_exception_handlers(app)
 
+app.include_router(auth_router)
 app.include_router(appointment_router)
 app.include_router(patients_router)
 app.include_router(slots_router)
