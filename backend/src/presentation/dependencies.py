@@ -26,6 +26,8 @@ from src.application.observers.booking_event_dispatcher import (
 from src.application.services.booking_service import BookingService
 from src.application.services.patient_service import PatientService
 from src.application.services.time_slot_service import TimeSlotService
+from src.application.services.doctor_service import DoctorService
+from src.application.services.record_service import MedicalRecordService
 from src.domain.entities.doctor import Doctor
 from src.domain.entities.patient import Patient
 from src.domain.entities.time_slot import TimeSlot
@@ -180,3 +182,23 @@ def get_time_slot_service(
     time_slot_repo: ITimeSlotRepository = Depends(get_time_slot_repo),
 ) -> TimeSlotService:
     return TimeSlotService(slot_repo=time_slot_repo)
+
+
+def get_doctor_service(
+    doctor_repo: IDoctorRepository = Depends(get_doctor_repo),
+    time_slot_repo: ITimeSlotRepository = Depends(get_time_slot_repo),
+) -> DoctorService:
+    return DoctorService(
+        doctor_repo=doctor_repo,
+        time_slot_repo=time_slot_repo,
+    )
+
+
+def get_medical_record_service(
+    appointment_repo: IAppointmentRepository = Depends(get_appointment_repo),
+    record_repo: IMedicalRecordRepository = Depends(get_medical_record_repo),
+) -> MedicalRecordService:
+    return MedicalRecordService(
+        appointment_repo=appointment_repo,
+        record_repo=record_repo,
+    )

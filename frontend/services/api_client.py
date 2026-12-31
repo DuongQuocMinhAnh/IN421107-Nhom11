@@ -152,3 +152,57 @@ class ClinicHubApiClient:
             f"/api/appointments/{appointment_id}/cancel",
             json=payload,
         )
+
+    # --- Doctors & Slots ---
+    def list_doctors(self) -> list[dict[str, Any]]:
+        return self._request("GET", "/api/doctors")
+
+    def create_slot(
+        self,
+        doctor_id: str,
+        slot_date: str,
+        start_time: str,
+        end_time: str,
+    ) -> dict[str, Any]:
+        return self._request(
+            "POST",
+            f"/api/doctors/{doctor_id}/slots",
+            json={
+                "slot_date": slot_date,
+                "start_time": start_time,
+                "end_time": end_time,
+            },
+        )
+
+    def list_available_slots(
+        self, doctor_id: str, slot_date: str
+    ) -> list[dict[str, Any]]:
+        return self._request(
+            "GET",
+            f"/api/doctors/{doctor_id}/slots",
+            params={"slot_date": slot_date},
+        )
+
+    # --- Medical Records ---
+    def create_medical_record(
+        self,
+        appointment_id: str,
+        symptoms: str,
+        diagnosis: str,
+        prescription: str,
+    ) -> dict[str, Any]:
+        return self._request(
+            "POST",
+            "/api/records",
+            json={
+                "appointment_id": appointment_id,
+                "symptoms": symptoms,
+                "diagnosis": diagnosis,
+                "prescription": prescription,
+            },
+        )
+
+    def get_medical_record_by_appointment(
+        self, appointment_id: str
+    ) -> dict[str, Any]:
+        return self._request("GET", f"/api/records/by-appointment/{appointment_id}")
