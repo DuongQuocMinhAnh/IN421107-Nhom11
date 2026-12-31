@@ -16,6 +16,7 @@ from src.domain.entities.doctor import Doctor
 from src.domain.entities.medical_record import MedicalRecord
 from src.domain.entities.patient import Patient
 from src.domain.entities.time_slot import TimeSlot
+from src.domain.enums.appointment_status import AppointmentStatus
 from src.domain.exceptions.domain_error import InvalidCheckInDateError
 
 
@@ -91,6 +92,27 @@ class InMemoryAppointmentRepository(IAppointmentRepository):
 
     async def list_by_patient(self, patient_id: UUID) -> list[Appointment]:
         return [a for a in self._items.values() if a.patient_id == patient_id]
+
+    async def list_paginated(
+        self,
+        *,
+        page: int = 1,
+        page_size: int = 20,
+        patient_id: UUID | None = None,
+        status: AppointmentStatus | None = None,
+        appointment_date: date | None = None,
+    ) -> tuple[list[Appointment], int]:
+        items = list(self._items.values())
+        if patient_id is not None:
+            items = [a for a in items if a.patient_id == patient_id]
+        if status is not None:
+            items = [a for a in items if a.status == status]
+        if appointment_date is not None:
+            items = [a for a in items if a.appointment_date == appointment_date]
+        items.sort(key=lambda a: a.created_at, reverse=True)
+        total = len(items)
+        start = (page - 1) * page_size
+        return items[start : start + page_size], total
 
     async def save(self, appointment: Appointment) -> Appointment:
         self._items[appointment.id] = appointment

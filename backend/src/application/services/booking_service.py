@@ -1,10 +1,12 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+import math
 from uuid import UUID
 
 from src.application.dtos.appointment_dto import (
     AppointmentResponse,
     CancelAppointmentRequest,
     CreateAppointmentRequest,
+    PaginatedAppointmentsResponse,
 )
 from src.application.factories.appointment_factory import AppointmentFactory
 from src.application.interfaces.repositories import (
@@ -166,3 +168,28 @@ class BookingService:
             target = appointment_date.date()
             appointments = [a for a in appointments if a.appointment_date == target]
         return [AppointmentResponse.from_entity(a) for a in appointments]
+
+    async def list_appointments_paginated(
+        self,
+        *,
+        page: int = 1,
+        page_size: int = 20,
+        patient_id: UUID | None = None,
+        status: AppointmentStatus | None = None,
+        appointment_date: date | None = None,
+    ) -> PaginatedAppointmentsResponse:
+        items, total = await self._appointment_repo.list_paginated(
+            page=page,
+            page_size=page_size,
+            patient_id=patient_id,
+            status=status,
+            appointment_date=appointment_date,
+        )
+        total_pages = math.ceil(total / page_size) if total > 0 else 0
+        return PaginatedAppointmentsResponse(
+            items=[AppointmentResponse.from_entity(a) for a in items],
+            page=page,
+            page_size=page_size,
+            total=total,
+            total_pages=total_pages,
+        )

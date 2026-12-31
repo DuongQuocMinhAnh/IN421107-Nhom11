@@ -40,3 +40,13 @@ class AppointmentResponse(BaseModel):
             status=appointment.status,
             created_at=appointment.created_at,
         )
+
+
+class PaginatedAppointmentsResponse(BaseModel):
+    """Paginated response wrapper for appointment listings."""
+
+    items: list[AppointmentResponse]
+    page: int = Field(..., ge=1)
+    page_size: int = Field(..., ge=1, le=100)
+    total: int = Field(..., ge=0)
+    total_pages: int = Field(..., ge=0)
