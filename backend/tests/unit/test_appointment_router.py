@@ -65,12 +65,17 @@ def test_create_get_list_cancel_appointment_flow() -> None:
     assert get_resp.status_code == 200
     assert get_resp.json()["id"] == appointment_id
 
-    # 4. List appointments for patient (200 OK)
+    # 4. List appointments for patient (200 OK, paginated)
     list_resp = client.get(
         "/api/appointments", params={"patient_id": str(DEMO_PATIENT_ID)}
     )
     assert list_resp.status_code == 200
-    assert len(list_resp.json()) == 1
+    list_body = list_resp.json()
+    assert list_body["total"] == 1
+    assert list_body["page"] == 1
+    assert list_body["page_size"] == 20
+    assert list_body["total_pages"] == 1
+    assert len(list_body["items"]) == 1
 
     # 5. Cancel appointment (200 OK)
     cancel_resp = client.post(
@@ -80,6 +85,8 @@ def test_create_get_list_cancel_appointment_flow() -> None:
     assert cancel_resp.status_code == 200
     assert cancel_resp.json()["status"] == "CANCELLED"
 
-    # 6. Non-existent appointment returns 404 Not Found
+    # 6. Non-existent appointment returns 404 Not Found with RFC 9457 ProblemDetails
     missing_resp = client.get(f"/api/appointments/{uuid4()}")
     assert missing_resp.status_code == 404
+    assert missing_resp.headers["content-type"].startswith("application/problem+json")
+    assert missing_resp.json()["code"] == "ENTITY_NOT_FOUND"

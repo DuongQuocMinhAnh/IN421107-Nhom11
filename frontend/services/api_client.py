@@ -1,4 +1,4 @@
-"""Shared httpx API client used by all Streamlit pages."""
+"""Shared httpx API client used by all Streamlit pages (supports RFC 9457)."""
 
 import os
 from typing import Any
@@ -9,9 +9,18 @@ import httpx
 class ApiClientError(Exception):
     """Raised when a backend API request returns an error response."""
 
-    def __init__(self, status_code: int, detail: str) -> None:
+    def __init__(
+        self,
+        status_code: int,
+        detail: str,
+        *,
+        title: str | None = None,
+        code: str | None = None,
+    ) -> None:
         self.status_code = status_code
         self.detail = detail
+        self.title = title
+        self.code = code
         super().__init__(f"[{status_code}] {detail}")
 
 
@@ -32,7 +41,7 @@ class ClinicHubApiClient:
         self.token = token
 
     def _headers(self) -> dict[str, str]:
-        headers = {"Accept": "application/json"}
+        headers = {"Accept": "application/json, application/problem+json"}
         if self.token:
             headers["Authorization"] = f"Bearer {self.token}"
         return headers
@@ -62,22 +71,36 @@ class ClinicHubApiClient:
             ) from exc
 
         if response.status_code >= 400:
-            detail = self._extract_error_detail(response)
-            raise ApiClientError(status_code=response.status_code, detail=detail)
+            detail, title, code = self._extract_problem_details(response)
+            raise ApiClientError(
+                status_code=response.status_code,
+                detail=detail,
+                title=title,
+                code=code,
+            )
 
         if not response.content:
             return None
         return response.json()
 
     @staticmethod
-    def _extract_error_detail(response: httpx.Response) -> str:
+    def _extract_problem_details(
+        response: httpx.Response,
+    ) -> tuple[str, str | None, str | None]:
+        """Extract detail/title/code from RFC 9457 ProblemDetails or FastAPI JSON."""
         try:
             payload = response.json()
-            if isinstance(payload, dict) and payload.get("detail"):
-                return str(payload["detail"])
+            if isinstance(payload, dict):
+                detail = payload.get("detail") or payload.get("title")
+                if detail:
+                    return (
+                        str(detail),
+                        payload.get("title"),
+                        payload.get("code"),
+                    )
         except ValueError:
             pass
-        return response.text or f"Lỗi HTTP {response.status_code}"
+        return response.text or f"Lỗi HTTP {response.status_code}", None, None
 
     # --- Health ---
     def health_check(self) -> dict[str, Any]:
@@ -89,69 +112,6 @@ class ClinicHubApiClient:
 
     def unlock_patient(self, patient_id: str) -> dict[str, Any]:
         return self._request("POST", f"/api/patients/{patient_id}/unlock")
-
-    # --- Time Slots ---
-    def create_slot(
-        self,
-        doctor_id: str,
-        slot_date: str,
-        start_time: str,
-        end_time: str,
-    ) -> dict[str, Any]:
-        return self._request(
-            "POST",
-            "/api/slots",
-            json={
-                "doctor_id": doctor_id,
-                "slot_date": slot_date,
-                "start_time": start_time,
-                "end_time": end_time,
-            },
-        )
-
-    def list_available_slots(
-        self, doctor_id: str, slot_date: str
-    ) -> list[dict[str, Any]]:
-        return self._request(
-            "GET",
-            "/api/slots/available",
-            params={"doctor_id": doctor_id, "slot_date": slot_date},
-        )
-
-    # --- Appointments ---
-    def create_appointment(
-        self, patient_id: str, time_slot_id: str
-    ) -> dict[str, Any]:
-        return self._request(
-            "POST",
-            "/api/appointments",
-            json={"patient_id": patient_id, "time_slot_id": time_slot_id},
-        )
-
-    def get_appointment(self, appointment_id: str) -> dict[str, Any]:
-        return self._request("GET", f"/api/appointments/{appointment_id}")
-
-    def list_appointments(
-        self,
-        patient_id: str | None = None,
-        status: str | None = None,
-    ) -> list[dict[str, Any]]:
-        params: dict[str, Any] = {}
-        if patient_id:
-            params["patient_id"] = patient_id
-        if status:
-            params["status"] = status
-        return self._request("GET", "/api/appointments", params=params)
-
-    def cancel_appointment(
-        self, appointment_id: str, reason: str | None = None
-    ) -> dict[str, Any]:
-        payload = {"reason": reason} if reason else {}
-        return self._request(
-            "POST",
-            f"/api/appointments/{appointment_id}/cancel",
-            json=payload,
-        )
 
     # --- Doctors & Slots ---
     def list_doctors(self) -> list[dict[str, Any]]:
@@ -181,6 +141,66 @@ class ClinicHubApiClient:
             "GET",
             f"/api/doctors/{doctor_id}/slots",
             params={"slot_date": slot_date},
+        )
+
+    # --- Appointments ---
+    def create_appointment(
+        self, patient_id: str, time_slot_id: str
+    ) -> dict[str, Any]:
+        return self._request(
+            "POST",
+            "/api/appointments",
+            json={"patient_id": patient_id, "time_slot_id": time_slot_id},
+        )
+
+    def get_appointment(self, appointment_id: str) -> dict[str, Any]:
+        return self._request("GET", f"/api/appointments/{appointment_id}")
+
+    def list_appointments(
+        self,
+        patient_id: str | None = None,
+        status: str | None = None,
+        appointment_date: str | None = None,
+        page: int = 1,
+        page_size: int = 20,
+    ) -> list[dict[str, Any]]:
+        params: dict[str, Any] = {"page": page, "page_size": page_size}
+        if patient_id:
+            params["patient_id"] = patient_id
+        if status:
+            params["status"] = status
+        if appointment_date:
+            params["appointment_date"] = appointment_date
+        data = self._request("GET", "/api/appointments", params=params)
+        if isinstance(data, dict) and "items" in data:
+            return data["items"]
+        return data
+
+    def list_appointments_paginated(
+        self,
+        patient_id: str | None = None,
+        status: str | None = None,
+        appointment_date: str | None = None,
+        page: int = 1,
+        page_size: int = 20,
+    ) -> dict[str, Any]:
+        params: dict[str, Any] = {"page": page, "page_size": page_size}
+        if patient_id:
+            params["patient_id"] = patient_id
+        if status:
+            params["status"] = status
+        if appointment_date:
+            params["appointment_date"] = appointment_date
+        return self._request("GET", "/api/appointments", params=params)
+
+    def cancel_appointment(
+        self, appointment_id: str, reason: str | None = None
+    ) -> dict[str, Any]:
+        payload = {"reason": reason} if reason else {}
+        return self._request(
+            "POST",
+            f"/api/appointments/{appointment_id}/cancel",
+            json=payload,
         )
 
     # --- Medical Records ---

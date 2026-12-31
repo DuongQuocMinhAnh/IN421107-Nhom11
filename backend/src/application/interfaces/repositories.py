@@ -7,6 +7,7 @@ from src.domain.entities.doctor import Doctor
 from src.domain.entities.medical_record import MedicalRecord
 from src.domain.entities.patient import Patient
 from src.domain.entities.time_slot import TimeSlot
+from src.domain.enums.appointment_status import AppointmentStatus
 
 
 class IPatientRepository(ABC):
@@ -64,6 +65,18 @@ class IAppointmentRepository(ABC):
 
     @abstractmethod
     async def list_by_patient(self, patient_id: UUID) -> list[Appointment]:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def list_paginated(
+        self,
+        *,
+        page: int = 1,
+        page_size: int = 20,
+        patient_id: UUID | None = None,
+        status: AppointmentStatus | None = None,
+        appointment_date: date | None = None,
+    ) -> tuple[list[Appointment], int]:
         raise NotImplementedError
 
     @abstractmethod
