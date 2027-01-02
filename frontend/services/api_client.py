@@ -203,6 +203,17 @@ class ClinicHubApiClient:
             json=payload,
         )
 
+    def check_in_qr(
+        self, qr_token: str, check_in_date: str | None = None
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {"qr_token": qr_token}
+        if check_in_date:
+            payload["check_in_date"] = check_in_date
+        return self._request(
+            "POST",
+            "/api/doctors/check-in",
+            json=payload,
+        )
     # --- Medical Records ---
     def create_medical_record(
         self,

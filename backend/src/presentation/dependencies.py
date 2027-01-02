@@ -33,6 +33,7 @@ from src.application.services.patient_service import PatientService
 from src.application.services.time_slot_service import TimeSlotService
 from src.application.services.doctor_service import DoctorService
 from src.application.services.record_service import MedicalRecordService
+from src.application.services.checkin_service import CheckInService
 from src.domain.entities.doctor import Doctor
 from src.domain.entities.patient import Patient
 from src.domain.entities.time_slot import TimeSlot
@@ -217,3 +218,11 @@ def get_statistics_query(
     session: AsyncSession = Depends(get_db_session),
 ) -> PgStatisticsQuery:
     return PgStatisticsQuery(session=session)
+def get_checkin_service(
+    appointment_repo: IAppointmentRepository = Depends(get_appointment_repo),
+    qr_generator: IQrGenerator = Depends(get_qr_generator),
+) -> CheckInService:
+    return CheckInService(
+        appointment_repo=appointment_repo,
+        qr_generator=qr_generator,
+    )
