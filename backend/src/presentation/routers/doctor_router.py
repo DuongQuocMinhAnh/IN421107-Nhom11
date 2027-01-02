@@ -1,3 +1,8 @@
+from pydantic import BaseModel, Field
+
+from src.application.dtos.appointment_dto import AppointmentResponse
+from src.application.services.checkin_service import CheckInService
+from src.presentation.dependencies import get_checkin_service
 from datetime import date
 from uuid import UUID
 
@@ -55,3 +60,25 @@ async def list_available_slots(
     service: DoctorService = Depends(get_doctor_service),
 ) -> list[TimeSlotResponse]:
     return await service.list_available_slots(doctor_id, slot_date)
+class QrCheckInRequest(BaseModel):
+    qr_token: str = Field(..., min_length=1, description="Chuỗi token mã QR check-in")
+    check_in_date: date | None = Field(
+        default=None,
+        description="Ngày check-in (mặc định là ngày hôm nay)",
+    )
+
+
+@router.post(
+    "/check-in",
+    response_model=AppointmentResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Quét mã QR để check-in lịch hẹn",
+)
+async def check_in_appointment(
+    request: QrCheckInRequest,
+    service: CheckInService = Depends(get_checkin_service),
+) -> AppointmentResponse:
+    return await service.check_in_by_qr(
+        qr_token=request.qr_token,
+        check_in_date=request.check_in_date,
+    )
