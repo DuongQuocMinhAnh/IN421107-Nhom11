@@ -9,9 +9,12 @@ st.title("🩺 Không gian làm việc Bác sĩ")
 
 api = ClinicHubApiClient()
 
-tab_slots, tab_waiting, tab_record = st.tabs(
-    ["1. Mở khung giờ khám", "2. Bệnh nhân chờ khám", "3. Ghi hồ sơ bệnh án"]
-)
+tab_slots, tab_waiting, tab_checkin, tab_record=st.tabs([
+        "1. Mở khung giờ khám",
+        "2. Bệnh nhân chờ khám",
+        "3. Quét QR Check-in",
+        "4. Ghi hồ sơ bệnh án",
+    ])
 
 # --- Tab 1: Mở khung giờ khám ---
 with tab_slots:
@@ -85,7 +88,35 @@ with tab_waiting:
     except ApiClientError as exc:
         st.error(exc.detail)
 
-# --- Tab 3: Ghi hồ sơ bệnh án ---
+# --- Tab 3: Quét QR Check-in ---
+with tab_checkin:
+    st.subheader("Quét / Nhập mã QR Check-in")
+    with st.form("qr_checkin_form"):
+        qr_token_input = st.text_area(
+            "Mã QR Token *",
+            placeholder="Dán chuỗi QR token từ trang 'Lịch hẹn của tôi'...",
+        )
+        checkin_date_input = st.date_input("Ngày check-in", value=date.today())
+        submitted_qr = st.form_submit_button("Xác nhận Check-in", type="primary")
+
+    if submitted_qr:
+        if not qr_token_input.strip():
+            st.warning("Vui lòng nhập hoặc dán mã QR Token.")
+        else:
+            try:
+                appt = api.check_in_qr(
+                    qr_token=qr_token_input.strip(),
+                    check_in_date=checkin_date_input.isoformat(),
+                )
+                st.success(
+                    f"Check-in thành công! Lịch hẹn `{appt['id']}` "
+                    f"đã chuyển sang trạng thái `{appt['status']}`."
+                )
+                st.json(appt)
+            except ApiClientError as exc:
+                st.error(f"Từ chối check-in: {exc.detail}")
+
+# --- Tab 4: Ghi hồ sơ bệnh án ---
 with tab_record:
     st.subheader("Ghi hồ sơ bệnh án (chỉ áp dụng lịch hẹn CHECKED_IN)")
     with st.form("medical_record_form"):
