@@ -1,6 +1,6 @@
 # ĐT03: ClinicHub – Đặt lịch phòng khám
 
-[![ClinicHub CI](https://github.com/minhanh2411/IN421107-Nhom11/actions/workflows/ci.yml/badge.svg)](https://github.com/minhanh2411/IN421107-Nhom11/actions/workflows/ci.yml)
+[![ClinicHub CI](https://github.com/DuongQuocMinhAnh/IN421107-Nhom11/actions/workflows/ci.yml/badge.svg)](https://github.com/DuongQuocMinhAnh/IN421107-Nhom11/actions/workflows/ci.yml)
 
 > **Học phần:** IN4211 – Phát triển phần mềm hướng đối tượng  
 > **Công nghệ:** Python (FastAPI Clean Architecture + Streamlit + PostgreSQL)
@@ -47,7 +47,7 @@ Di chuyển vào thư mục `backend/` và chạy `pytest` kèm kiểm tra độ
 
 ```bash
 cd backend
-pytest --cov=src --cov-report=term-missing
+pytest --cov=src --cov-report=term-missing --cov-fail-under=50
 ```
 
 ---
